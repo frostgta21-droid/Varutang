@@ -475,7 +475,7 @@ win:
     msys64.exe
     del msys64.exe
 
-bash -c "pacman-key --init; pacman-key --populate; pacman -Syu --noconfirm"
+    bash -c "pacman-key --init; pacman-key --populate; pacman -Syu --noconfirm"
     pacman -Syu --noconfirm ^
         make ^
         diffutils ^
