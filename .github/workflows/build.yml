@@ -19,25 +19,26 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Setup MSVC Developer Command Prompt
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
-
       - name: Prepare dependencies
         working-directory: Telegram/build
         shell: cmd
-        run: python prepare\prepare.py
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          python prepare\prepare.py
 
       - name: Configure CMake
         working-directory: Telegram
         shell: cmd
-        run: configure.bat -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }}
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          configure.bat -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }}
 
       - name: Build Release
         working-directory: Telegram
         shell: cmd
-        run: cmake --build ..\out --config Release
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cmake --build ..\out --config Release
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
