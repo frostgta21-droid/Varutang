@@ -61,4 +61,3 @@ jobs:
         with:
           name: AyuGram-Windows-x64
           path: out/Release/*.exe
-          
