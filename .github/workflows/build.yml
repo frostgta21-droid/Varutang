@@ -41,10 +41,12 @@ jobs:
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VS_PATH=%%i
           call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat"
-          set "LIBS_DIR=%CD%\..\Libraries\win64"
-          set "THIRDPARTY_DIR=%CD%\..\ThirdParty"
-          set "PATH=%THIRDPARTY_DIR%\jom;%THIRDPARTY_DIR%\msys64\mingw64\bin;%PATH%"
-          configure.bat -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }} -D DESKTOP_APP_QT6=OFF -D CMAKE_PREFIX_PATH="%LIBS_DIR%\Qt-5.15.19"
+          for %%I in ("..\Libraries\win64") do set "LIBS_DIR=%%~fI"
+          for %%I in ("..\ThirdParty") do set "THIRDPARTY_DIR=%%~fI"
+          set "QT_DIR=%LIBS_DIR%\Qt-5.15.19"
+          set "PATH=%QT_DIR%\bin;%THIRDPARTY_DIR%\jom;%THIRDPARTY_DIR%\msys64\mingw64\bin;%PATH%"
+          dir "%LIBS_DIR%"
+          configure.bat -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }} -D DESKTOP_APP_QT6=OFF -D DESKTOP_APP_USE_PACKAGED=OFF -D CMAKE_PREFIX_PATH="%QT_DIR%"
 
       - name: Build Release
         working-directory: Telegram
