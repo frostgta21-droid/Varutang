@@ -20,12 +20,13 @@ jobs:
           python-version: '3.12'
 
       - name: Cache Dependencies (Libraries & ThirdParty)
+        if: always()
         uses: actions/cache@v4
         with:
           path: |
             Libraries
             ThirdParty
-          key: win64-deps-v2-${{ hashFiles('Telegram/build/prepare/prepare.py') }}
+          key: win64-deps-v3-${{ hashFiles('Telegram/build/prepare/prepare.py') }}
 
       - name: Prepare dependencies
         working-directory: Telegram/build
@@ -46,7 +47,8 @@ jobs:
           set "QT_DIR=%LIBS_DIR%\Qt-5.15.19"
           set "PATH=%QT_DIR%\bin;%THIRDPARTY_DIR%\jom;%THIRDPARTY_DIR%\msys64\mingw64\bin;%PATH%"
           dir "%LIBS_DIR%"
-          configure.bat -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }} -D DESKTOP_APP_QT6=OFF -D DESKTOP_APP_USE_PACKAGED=OFF -D CMAKE_PREFIX_PATH="%QT_DIR%"
+          type build\qt_version.py
+          configure.bat -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }} -D DESKTOP_APP_QT6=OFF -D CMAKE_PREFIX_PATH="%QT_DIR:\=/%" -D Qt5_DIR="%QT_DIR:\=/%/lib/cmake/Qt5"
 
       - name: Build Release
         working-directory: Telegram
