@@ -26,7 +26,9 @@ jobs:
           path: |
             Libraries
             ThirdParty
-          key: win64-deps-v3-${{ hashFiles('Telegram/build/prepare/prepare.py') }}
+          key: win64-deps-v4-${{ hashFiles('Telegram/build/prepare/prepare.py') }}
+          restore-keys: |
+            win64-deps-v3-
 
       - name: Prepare dependencies
         working-directory: Telegram/build
@@ -34,6 +36,10 @@ jobs:
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VS_PATH=%%i
           call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat"
+          for %%I in ("%GITHUB_WORKSPACE%\..\Libraries\win64") do set "LIBS_DIR=%%~fI"
+          if not exist "%LIBS_DIR%\libwebp\out\release-static\x64\lib\libwebp.lib" (
+            if exist "%LIBS_DIR%\cache_keys\libwebp" del /f /q "%LIBS_DIR%\cache_keys\libwebp"
+          )
           python prepare\prepare.py
 
       - name: Configure CMake
@@ -66,3 +72,4 @@ jobs:
         with:
           name: AyuGram-Windows-x64
           path: out/Release/*.exe
+          
