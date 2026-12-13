@@ -52,6 +52,9 @@ jobs:
             copy /Y out\release-static\x64\lib\libwebpmux.lib out\release-static\x64\lib\webpmux.lib
             popd
           )
+          if not exist "%LIBS_DIR%\libwebp\out\release-static\x86\lib\libwebp.lib" (
+            xcopy /E /I /Y "%LIBS_DIR%\libwebp\out\release-static\x64" "%LIBS_DIR%\libwebp\out\release-static\x86"
+          )
 
       - name: Configure CMake
         working-directory: Telegram
