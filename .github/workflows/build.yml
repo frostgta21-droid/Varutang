@@ -40,6 +40,10 @@ jobs:
           python prepare\prepare.py
           for %%I in ("%GITHUB_WORKSPACE%\..\Libraries\win64") do set "LIBS_DIR=%%~fI"
           if not exist "%LIBS_DIR%\libwebp\out\release-static\x64\lib\libwebp.lib" (
+            if not exist "%LIBS_DIR%\libwebp\Makefile.vc" (
+              rmdir /S /Q "%LIBS_DIR%\libwebp" 2>nul
+              git clone -b v1.6.0 https://github.com/webmproject/libwebp.git "%LIBS_DIR%\libwebp"
+            )
             pushd "%LIBS_DIR%\libwebp"
             nmake /f Makefile.vc CFG=debug-static OBJDIR=out RTLIBCFG=static all
             nmake /f Makefile.vc CFG=release-static OBJDIR=out RTLIBCFG=static all
@@ -79,3 +83,4 @@ jobs:
         with:
           name: AyuGram-Windows-x64
           path: out/Release/*.exe
+          
